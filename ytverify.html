@@ -39,7 +39,7 @@ function one(id, waitMs){
         playerVars: { autoplay:1, mute:1, playsinline:1, rel:0,
                       origin: location.origin, enablejsapi:1, hl:'ko' },
         events: {
-          onReady: function(ev){ try{ ev.target.mute(); ev.target.playVideo(); }catch(e){} },
+          onReady: function(ev){ try{ ev.target.mute(); var st = ev.target.getPlayerState(); if (st === 1 || st === 3) { setTimeout(function(){ finish('ok'); }, 400); } else { ev.target.playVideo(); } }catch(e){} },
           onStateChange: function(ev){
             if (ev.target !== player) return;          // 늦게 도착한 이전 영상 콜백 무시
             if (ev.data === 1 || ev.data === 3) setTimeout(function(){ finish('ok'); }, 1200);
@@ -73,7 +73,7 @@ window.__run = async function(list, waitMs){
   ids = list; total = list.length; results = {}; paint();
   await loadAPI();
   for (var i = 0; i < ids.length; i++){
-    await one(ids[i], waitMs || 7000);
+    await one(ids[i], waitMs || 20000);
     paint();
     await new Promise(function(r){ setTimeout(r, 120); });
   }
